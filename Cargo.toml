@@ -11,8 +11,8 @@ homepage = "https://github.com/suyori-project/docs"
 [dependencies]
 base64 = "0.22"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls-webpki-roots"] }
-suyori-contracts = { version = "0.1.0", git = "https://github.com/suyori-project/sdk-rust", rev = "df1619814c5ca4120f066ac4f7e5702a2e80d9fd" }
-suyori-plugin-sdk = { version = "0.1.0", git = "https://github.com/suyori-project/sdk-rust", rev = "df1619814c5ca4120f066ac4f7e5702a2e80d9fd" }
+suyori-contracts = { version = "0.1.0", git = "https://github.com/suyori-project/sdk-rust", rev = "c7f72816f6ce3ec745e1b253f5556c906921129f" }
+suyori-plugin-sdk = { version = "0.1.0", git = "https://github.com/suyori-project/sdk-rust", rev = "c7f72816f6ce3ec745e1b253f5556c906921129f" }
 thiserror = "2"
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
 tracing = "0.1"

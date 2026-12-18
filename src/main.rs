@@ -1,11 +1,12 @@
-//! Standalone ConnectRPC binary for `suyori-plugin-source-http`.
+//! Standalone Axum + ConnectRPC binary for `suyori-plugin-source-http`.
 
 #![forbid(unsafe_code)]
 
 use std::net::SocketAddr;
 use std::process::ExitCode;
 
-use suyori_plugin_source_http::{HttpSourceConfig, HttpSourcePlugin, build_server_from_plugin};
+use suyori_plugin_sdk::bind_axum;
+use suyori_plugin_source_http::{HttpSourceConfig, try_build_axum_router};
 
 const DEFAULT_LISTEN_ADDR: &str = "0.0.0.0:8081";
 
@@ -36,10 +37,9 @@ async fn run() -> Result<(), String> {
         .map_err(|err| format!("invalid SUYORI_LISTEN_ADDR `{raw_addr}`: {err}"))?;
 
     let config = HttpSourceConfig::from_env().map_err(|err| err.to_string())?;
-    let plugin = HttpSourcePlugin::try_new(config).map_err(|err| err.to_string())?;
+    let router = try_build_axum_router(config).map_err(|err| err.to_string())?;
 
-    build_server_from_plugin(plugin)
-        .bind(addr)
+    bind_axum(addr, router)
         .await
         .map_err(|err| err.to_string())?
         .serve_until_signal()
