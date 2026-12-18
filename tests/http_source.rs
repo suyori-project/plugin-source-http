@@ -12,8 +12,9 @@ use suyori_contracts::connectrpc::client::{ClientConfig, ServiceTransport};
 use suyori_contracts::connectrpc::{ConnectRpcService, ErrorCode, Protocol};
 use suyori_contracts::suyori::common::v1::DeliveryMode;
 use suyori_contracts::suyori::plugin::v1::{
-    AvailabilityState, CheckAvailabilityRequest, GetSourceCapabilitiesRequest, ReleaseCandidate,
-    ReleaseProtocol, ReleaseSourceSessionRequest, ResolveStreamRequest, SourcePluginServiceClient,
+    AvailabilityState, CheckAvailabilityRequest, GetSourceCapabilitiesRequest,
+    PrewarmCandidateRequest, ReleaseCandidate, ReleaseProtocol, ReleaseSourceSessionRequest,
+    ResolveStreamRequest, SourcePluginServiceClient,
 };
 use suyori_plugin_sdk::bind_axum;
 use suyori_plugin_sdk::conformance::{assert_plugin_conformance, assert_plugin_conformance_tcp};
@@ -215,6 +216,12 @@ async fn capabilities_report_http_direct_support() {
     assert!(caps.supports_instant_cache_check);
     assert!(caps.supports_direct_redirect);
     assert!(caps.supports_byte_range_stream);
+    assert!(!caps.supports_prewarm);
+    let error = client
+        .prewarm_candidate(PrewarmCandidateRequest::default())
+        .await
+        .expect_err("unsupported hint must fail closed");
+    assert_eq!(error.code, ErrorCode::Unimplemented);
 }
 
 #[tokio::test]
