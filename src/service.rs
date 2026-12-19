@@ -14,9 +14,9 @@ use suyori_contracts::suyori::common::v1::DeliveryMode;
 use suyori_contracts::suyori::plugin::v1::{
     AvailabilityState, CandidateAvailability, CheckAvailabilityRequest, CheckAvailabilityResponse,
     GetSourceCapabilitiesRequest, GetSourceCapabilitiesResponse, MediaStreamDescriptor,
-    PluginManifest, ReleaseCandidate, ReleaseProtocol, ReleaseSourceSessionRequest,
-    ReleaseSourceSessionResponse, ResolveStreamRequest, ResolveStreamResponse, SourceCapabilities,
-    SourcePluginService,
+    PluginManifest, PrewarmCandidateRequest, PrewarmCandidateResponse, ReleaseCandidate,
+    ReleaseProtocol, ReleaseSourceSessionRequest, ReleaseSourceSessionResponse,
+    ResolveStreamRequest, ResolveStreamResponse, SourceCapabilities, SourcePluginService,
 };
 use tokio::sync::RwLock;
 use uuid::Uuid;
@@ -143,18 +143,12 @@ impl HttpSourcePlugin {
             _ => AvailabilityState::AVAILABILITY_STATE_UNAVAILABLE,
         };
 
-        let matched_file_names = if state != AvailabilityState::AVAILABILITY_STATE_UNAVAILABLE {
-            probe.filename.into_iter().collect()
-        } else {
-            Vec::new()
-        };
-
-        let matched_file_size_bytes = if state != AvailabilityState::AVAILABILITY_STATE_UNAVAILABLE
-        {
-            probe.content_length
-        } else {
-            None
-        };
+        let (matched_file_names, matched_file_size_bytes) =
+            if state == AvailabilityState::AVAILABILITY_STATE_UNAVAILABLE {
+                (Vec::new(), None)
+            } else {
+                (probe.filename.into_iter().collect(), probe.content_length)
+            };
 
         CandidateAvailability {
             candidate_id: candidate.candidate_id.clone(),
@@ -215,6 +209,17 @@ impl SourcePluginService for HttpSourcePlugin {
             items,
             ..Default::default()
         }))
+    }
+
+    async fn prewarm_candidate<'a>(
+        &'a self,
+        _ctx: RequestContext,
+        _request: ServiceRequest<'_, PrewarmCandidateRequest>,
+    ) -> ServiceResult<impl Encodable<PrewarmCandidateResponse> + Send + use<'a>> {
+        // Probing a signed URL can consume it. The HTTP source never advertises prewarm.
+        Err::<Response<PrewarmCandidateResponse>, _>(ConnectError::unimplemented(
+            "HTTP direct sources do not support prewarming",
+        ))
     }
 
     async fn resolve_stream<'a>(
