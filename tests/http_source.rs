@@ -214,7 +214,6 @@ async fn capabilities_report_http_direct_support() {
         )]
     );
     assert!(caps.supports_instant_cache_check);
-    assert!(caps.supports_direct_redirect);
     assert!(caps.supports_byte_range_stream);
     assert!(!caps.supports_prewarm);
     let error = client
@@ -423,7 +422,6 @@ async fn resolve_stream_normalizes_mkv_and_manages_sessions() {
                 payload_uri: format!("http://{addr}/media/Anime.01.1080p.HEVC.FLAC.mkv"),
                 ..Default::default()
             }),
-            prefer_direct_redirect: true,
             ..Default::default()
         })
         .await
@@ -435,7 +433,7 @@ async fn resolve_stream_normalizes_mkv_and_manages_sessions() {
     assert!(!stream.session_id.is_empty());
     assert_eq!(
         stream.delivery_mode,
-        EnumValue::from(DeliveryMode::DELIVERY_MODE_DIRECT_REDIRECT)
+        EnumValue::from(DeliveryMode::DELIVERY_MODE_DIRECT_STREAM)
     );
     assert_eq!(stream.container, "mkv");
     assert_eq!(stream.video_codec, "hevc");
