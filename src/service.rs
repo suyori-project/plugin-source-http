@@ -183,7 +183,6 @@ impl SourcePluginService for HttpSourcePlugin {
                     ReleaseProtocol::RELEASE_PROTOCOL_HTTP_DIRECT,
                 )],
                 supports_instant_cache_check: true,
-                supports_direct_redirect: true,
                 supports_byte_range_stream: true,
                 supports_uncached_acquisition: false,
                 supports_prewarm: false,
@@ -303,11 +302,7 @@ impl SourcePluginService for HttpSourcePlugin {
             },
         );
 
-        let delivery_mode = if req.prefer_direct_redirect {
-            DeliveryMode::DELIVERY_MODE_DIRECT_REDIRECT
-        } else {
-            DeliveryMode::DELIVERY_MODE_DIRECT_STREAM
-        };
+        let delivery_mode = DeliveryMode::DELIVERY_MODE_DIRECT_STREAM;
 
         // Never forward upstream authentication secrets (Authorization, Cookie, Proxy-Authorization)
         // to clients; auth credentials are strictly for server-side probing.
